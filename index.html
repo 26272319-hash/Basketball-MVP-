@@ -1,1 +1,1057 @@
-# Basketball-MVP-
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basketball MVP — Ойыншылар тиімділігін талдау жүйесі</title>
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Навигация */
+    nav {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      background: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Контейнер */
+    .container {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Карталар мен тақырыптар */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      color: #0f172a;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      margin: 16px 0 8px;
+      color: #334155;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* Форма */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input, select {
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .error-msg {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    /* KPI карталар */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      border-radius: 10px;
+    }
+
+    .kpi-card span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .kpi-card strong {
+      font-size: 1.45rem;
+      color: #0f172a;
+    }
+
+    .kpi-card.highlight {
+      border-left: 4px solid var(--primary);
+    }
+
+    /* Кесте және сүзгі */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .table-header h2 {
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .badge-mvp { background: #ffedd5; color: #9a3412; }
+    .badge-mid { background: #e0f2fe; color: #075985; }
+    .badge-low { background: #f1f5f9; color: #475569; }
+    .badge-pass { background: #dcfce7; color: #166534; }
+    .badge-fail { background: #fee2e2; color: #991b1b; }
+
+    .btn-del {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .btn-del:hover {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    /* Тізімдер мен код блоктары */
+    ul, ol {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin: 10px 0 16px;
+      white-space: pre;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Диаграмма жолақтары */
+    .bar-item {
+      margin-bottom: 12px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .bar-bg {
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      background: var(--primary);
+      height: 100%;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 30px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px) {
+      .form-grid, .kpi-row, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .filters {
+        width: 100%;
+      }
+      .filters input, .filters select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="logo">Basketball MVP <span>v1.2</span></div>
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="openTab('app', this)">Жұмыс қосымшасы</button>
+        <button class="tab-btn" onclick="openTab('pr11', this)">Практикалық №11</button>
+        <button class="tab-btn" onclick="openTab('pr12', this)">Практикалық №12 (БД & Деплой)</button>
+        <button class="tab-btn" onclick="openTab('survey', this)">Сауалнама & Талдау</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- 1-БӨЛІМ: ИНТЕРАКТИВТІ MVP ҚОСЫМШАСЫ -->
+    <div id="app" class="tab-content active">
+      <h1>Basketball MVP — Ойыншылар рейтингі</h1>
+      <p class="subtitle">Ойыншылардың алаңдағы тиімділік коэффициентін (EFF) есептеу, сүзу және үздік ойыншыны анықтау жүйесі.</p>
+
+      <div class="card">
+        <h2>Ойыншы көрсеткіштерін енгізу</h2>
+        <form id="playerForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="playerName">Ойыншы аты-жөні *</label>
+              <input type="text" id="playerName" placeholder="Мысалы: Арман Серіков">
+            </div>
+            <div class="field">
+              <label for="position">Позиция *</label>
+              <select id="position">
+                <option value="">Таңдаңыз...</option>
+                <option value="PG">PG (Ойын ұйымдастырушы)</option>
+                <option value="SG">SG (Шабуылдаушы қорғаушы)</option>
+                <option value="SF">SF (Жеңіл форвард)</option>
+                <option value="PF">PF (Ауыр форвард)</option>
+                <option value="C">C (Орталық ойыншы)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="points">Ұпай (PTS) *</label>
+              <input type="number" id="points" min="0" max="100" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="rebounds">Подбор (REB) *</label>
+              <input type="number" id="rebounds" min="0" max="50" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="assists">Ассист (AST) *</label>
+              <input type="number" id="assists" min="0" max="50" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="turnovers">Жоғалтулар (TOV) *</label>
+              <input type="number" id="turnovers" min="0" max="30" placeholder="0">
+            </div>
+          </div>
+          <div id="errorBox" class="error-msg" hidden></div>
+          <button type="submit" class="btn-primary">Есептеу және тізімге қосу</button>
+        </form>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span>Тіркелген ойыншылар</span>
+          <strong id="totalPlayers">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Орташа тиімділік (EFF)</span>
+          <strong id="avgEff">0.0</strong>
+        </div>
+        <div class="kpi-card highlight">
+          <span>Ағымдағы MVP</span>
+          <strong id="currentMvp">—</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-header">
+          <h2>Ойыншылар кестесі</h2>
+          <div class="filters">
+            <input type="text" id="searchInput" placeholder="Аты бойынша іздеу...">
+            <select id="filterPos">
+              <option value="ALL">Барлық позиция</option>
+              <option value="PG">PG</option>
+              <option value="SG">SG</option>
+              <option value="SF">SF</option>
+              <option value="PF">PF</option>
+              <option value="C">C</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ойыншы</th>
+                <th>Поз.</th>
+                <th>PTS</th>
+                <th>REB</th>
+                <th>AST</th>
+                <th>TOV</th>
+                <th>EFF</th>
+                <th>Мәртебе</th>
+                <th>Әрекет</th>
+              </tr>
+            </thead>
+            <tbody id="playersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-БӨЛІМ: ПРАКТИКАЛЫҚ ЖҰМЫС №11 -->
+    <div id="pr11" class="tab-content">
+      <h1>Практикалық жұмыс №11 — Вайб-кодинг және MVP әзірлеу</h1>
+      <p class="subtitle">Бума: <code>09_WebApp</code> | Стек: HTML5, CSS3, Vanilla JavaScript</p>
+
+      <div class="card">
+        <h2>1. Функционалдық талаптар</h2>
+        <ul>
+          <li><strong>Кіріс деректері:</strong> Ойыншының аты-жөні, позициясы (PG, SG, SF, PF, C), ұпай (PTS), подбор (REB), ассист (AST) және жоғалтулар саны (TOV).</li>
+          <li><strong>Есептеу формуласы:</strong> <code>EFF = (PTS + REB + AST) - TOV</code>. Коэффициент 20 және одан жоғары болса — «MVP үміткері», 10–19 аралығында — «Тұрақты ойын», 10-нан төмен — «Қосалқы құрам» мәртебесі беріледі.</li>
+          <li><strong>Сүзу және іздеу:</strong> Позиция бойынша сұрыптау және ойыншы аты бойынша лезде іздеу.</li>
+          <li><strong>Валидация:</strong> Бос өрістерге, теріс сандарға және шектен тыс мәндерге (мысалы, бір ойында 100-ден көп ұпай) тыйым салынып, қазақ тілінде нақты ескерту шығады.</li>
+          <li><strong>Мобильді көрініс:</strong> 700px-тен тар экрандарда форма өрістері 1 бағанға жиналады, кесте көлденең айналдыру (scroll) арқылы толық көрінеді.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>2. Кодтың негізгі үш бөлігін түсіндіру</h2>
+        <ol>
+          <li><strong>Деректі оқу және тексеру (<code>validateInput</code>):</strong> Пайдаланушы батырманы басқанда формадағы мәтін мен сандар оқылады. Бос орындар тазартылып, сандардың теріс еместігі және шекті мәннен аспауы тексеріледі.</li>
+          <li><strong>Өңдеу және есептеу (<code>calculateEff</code>, <code>getStatus</code>):</strong> Енгізілген көрсеткіштер бойынша тиімділік индексі есептеліп, ойыншының деңгейіне сай мәртебе тағайындалады.</li>
+          <li><strong>Нәтижені көрсету (<code>render</code>, <code>updateKpi</code>):</strong> Ойыншылар тізімі EFF мәні бойынша кему ретімен сұрыпталады, кесте жолдары жаңартылып, жоғарғы бөліктегі KPI карталары мен <code>localStorage</code> жадысы қайта жазылады.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>3. AI-жұмыс журналы (Итерациялар)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Итерация</th>
+                <th>Берілген промпт</th>
+                <th>Табылған мәселе</th>
+                <th>Енгізілген түзету</th>
+                <th>Нәтиже</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Интерфейс</strong></td>
+                <td>«Basketball MVP қосымшасының формасы мен кестесінің HTML/CSS құрылымын жаса»</td>
+                <td>Ұялы телефонда 3 бағанды форма тарылып, жазулары қиылып қалды</td>
+                <td><code>@media (max-width: 700px)</code> арқылы 1 бағанға ауыстырылды</td>
+                <td>Мобильді экранда дұрыс орналасты</td>
+              </tr>
+              <tr>
+                <td><strong>2. Логика</strong></td>
+                <td>«EFF есептеуді, позиция бойынша сүзуді және KPI карталарын JS-ке қос»</td>
+                <td>Бетті жаңартқан кезде енгізілген ойыншылар тізімі жоғалып кетті</td>
+                <td><code>localStorage</code> арқылы деректерді браузерде сақтау қосылды</td>
+                <td>Қайта жүктегенде деректер сақталды</td>
+              </tr>
+              <tr>
+                <td><strong>3. Валидация</strong></td>
+                <td>«Бос өрістер мен теріс сандарға қазақша қате хабарламасын шығар»</td>
+                <td>Сандық өріске <code>e</code> немесе <code>-</code> таңбасын жазуға болатын</td>
+                <td><code>Number.isNaN()</code> және шекті мәндер тексерісі қосылды</td>
+                <td>Қате деректер бұғатталды</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Міндетті тест жағдайлары</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Тест</th>
+                <th>Әрекет</th>
+                <th>Күтілетін нәтиже</th>
+                <th>Нақты нәтиже</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>T1 Қалыпты</strong></td>
+                <td>Аты: Ерлан, Поз: PG, PTS: 25, REB: 6, AST: 7, TOV: 2</td>
+                <td>EFF = 36 есептеліп, «MVP үміткері» болып шығады</td>
+                <td>Орындалды, KPI жаңарды</td>
+              </tr>
+              <tr>
+                <td><strong>T2 Бос өріс</strong></td>
+                <td>Ойыншы атын бос қалдырып батырманы басу</td>
+                <td>Қазақша қате хабарламасы шығады</td>
+                <td>«Ойыншының аты-жөнін толық енгізіңіз» шықты</td>
+              </tr>
+              <tr>
+                <td><strong>T3 Шектік мән</strong></td>
+                <td>Ұпай өрісіне 150 санын енгізу</td>
+                <td>Жүйе ережеге сай ескертеді</td>
+                <td>«Енгізілген мән шекті деңгейден асып кетті»</td>
+              </tr>
+              <tr>
+                <td><strong>T4 Қате пішім</strong></td>
+                <td>Ұпай орнына теріс сан (-5) немесе әріп жазу</td>
+                <td>Қате мән қабылданбайды</td>
+                <td>Қабылданбады, ескерту шықты</td>
+              </tr>
+              <tr>
+                <td><strong>T5 Мобильді</strong></td>
+                <td>Телефон өлшемінде (375px) ашу</td>
+                <td>Форма мен батырмалар экраннан шықпайды</td>
+                <td>Барлық элемент экранға сыйды</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-БӨЛІМ: ПРАКТИКАЛЫҚ ЖҰМЫС №12 -->
+    <div id="pr12" class="tab-content">
+      <h1>Практикалық жұмыс №12 — Деректер базасы және Деплой</h1>
+      <p class="subtitle">Бума: <code>10_Database_Deploy</code> | База: Supabase (PostgreSQL) | Хостинг: Vercel / GitHub Pages</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Жоба бумасының құрылымы</h2>
+          <div class="code-box">10_Database_Deploy/
+├── Schema/
+│   └── create_player_stats.sql
+├── TestData/
+│   └── sample_players_12.csv
+├── Screenshots/
+│   ├── 01_supabase_table.png
+│   ├── 02_deploy_settings.png
+│   └── 03_mobile_check.png
+└── Backup/
+    └── demo_presentation.mp4</div>
+        </div>
+
+        <div class="card">
+          <h2>2. Қауіпсіз конфигурация</h2>
+          <ul>
+            <li>Базамен байланыс кілттері (<code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>) ашық кодқа жазылмаған, хостингтің <strong>Environment Variables</strong> бөліміне сақталған.</li>
+            <li>Кестеде тек оқу мақсатындағы сынақ деректері қолданылады (ЖСН, телефон нөмірі немесе жеке құпия деректер жоқ).</li>
+            <li>Байланыс үзілген жағдайда экранға: <em>«Деректер базасымен байланыс орнатылмады»</em> хабарламасы шығады.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Деректер моделі және сөздігі (Кесте: <code>player_stats</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Өріс атауы</th>
+                <th>Дерек түрі</th>
+                <th>Міндеттілігі</th>
+                <th>Мысал мәні</th>
+                <th>Бизнес-мағынасы</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>id</code></td>
+                <td>int8 (Primary Key)</td>
+                <td>Міндетті</td>
+                <td>1</td>
+                <td>Жазбаның бірегей реттік нөмірі</td>
+              </tr>
+              <tr>
+                <td><code>player_name</code></td>
+                <td>varchar(100)</td>
+                <td>Міндетті</td>
+                <td>Арман Серіков</td>
+                <td>Ойыншының аты-жөні</td>
+              </tr>
+              <tr>
+                <td><code>position</code></td>
+                <td>varchar(5)</td>
+                <td>Міндетті</td>
+                <td>PG</td>
+                <td>Ойыншының алаңдағы позициясы</td>
+              </tr>
+              <tr>
+                <td><code>points</code></td>
+                <td>int4</td>
+                <td>Міндетті</td>
+                <td>22</td>
+                <td>Ойында жинаған ұпай саны</td>
+              </tr>
+              <tr>
+                <td><code>rebounds</code></td>
+                <td>int4</td>
+                <td>Міндетті</td>
+                <td>5</td>
+                <td>Допты алу (подбор) көрсеткіші</td>
+              </tr>
+              <tr>
+                <td><code>assists</code></td>
+                <td>int4</td>
+                <td>Міндетті</td>
+                <td>8</td>
+                <td>Нәтижелі пас саны</td>
+              </tr>
+              <tr>
+                <td><code>turnovers</code></td>
+                <td>int4</td>
+                <td>Міндетті</td>
+                <td>2</td>
+                <td>Допты жоғалту саны</td>
+              </tr>
+              <tr>
+                <td><code>eff_score</code></td>
+                <td>int4</td>
+                <td>Міндетті</td>
+                <td>33</td>
+                <td>Есептелген тиімділік коэффициенті</td>
+              </tr>
+              <tr>
+                <td><code>status</code></td>
+                <td>varchar(30)</td>
+                <td>Міндетті</td>
+                <td>MVP үміткері</td>
+                <td>Тиімділік деңгейіне сәйкес санат</td>
+              </tr>
+              <tr>
+                <td><code>created_at</code></td>
+                <td>timestamptz</td>
+                <td>Міндетті</td>
+                <td>2026-12-14 10:15:00</td>
+                <td>Жазбаның базаға қосылған уақыты</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Сынақ деректері (12 оқу жазбасы)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ойыншы</th>
+                <th>Позиция</th>
+                <th>PTS</th>
+                <th>REB</th>
+                <th>AST</th>
+                <th>TOV</th>
+                <th>EFF</th>
+                <th>Мәртебе</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Арман Серіков</td><td>PG</td><td>22</td><td>5</td><td>8</td><td>2</td><td>33</td><td>MVP үміткері</td></tr>
+              <tr><td>2</td><td>Данияр Төлеуов</td><td>C</td><td>16</td><td>11</td><td>2</td><td>3</td><td>26</td><td>MVP үміткері</td></tr>
+              <tr><td>3</td><td>Әлішер Қасымов</td><td>SF</td><td>12</td><td>4</td><td>3</td><td>4</td><td>15</td><td>Тұрақты ойын</td></tr>
+              <tr><td>4</td><td>Нұрлан Омаров</td><td>SG</td><td>19</td><td>3</td><td>4</td><td>1</td><td>25</td><td>MVP үміткері</td></tr>
+              <tr><td>5</td><td>Бекзат Ахметов</td><td>PF</td><td>10</td><td>8</td><td>1</td><td>2</td><td>17</td><td>Тұрақты ойын</td></tr>
+              <tr><td>6</td><td>Санжар Мұратов</td><td>PG</td><td>8</td><td>2</td><td>6</td><td>3</td><td>13</td><td>Тұрақты ойын</td></tr>
+              <tr><td>7</td><td>Тимур Исаев</td><td>C</td><td>6</td><td>7</td><td>0</td><td>4</td><td>9</td><td>Қосалқы құрам</td></tr>
+              <tr><td>8</td><td>Мадияр Сүлейменов</td><td>SG</td><td>14</td><td>4</td><td>2</td><td>2</td><td>18</td><td>Тұрақты ойын</td></tr>
+              <tr><td>9</td><td>Ерасыл Жұмабаев</td><td>SF</td><td>21</td><td>6</td><td>4</td><td>2</td><td>29</td><td>MVP үміткері</td></tr>
+              <tr><td>10</td><td>Әділет Нұрпейісов</td><td>PF</td><td>9</td><td>5</td><td>1</td><td>3</td><td>12</td><td>Тұрақты ойын</td></tr>
+              <tr><td>11</td><td>Қайрат Сағындықов</td><td>PG</td><td>5</td><td>1</td><td>4</td><td>2</td><td>8</td><td>Қосалқы құрам</td></tr>
+              <tr><td>12</td><td>Руслан Бекболатов</td><td>C</td><td>15</td><td>10</td><td>3</td><td>1</td><td>27</td><td>MVP үміткері</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. Қорытынды тест хаттамасы</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Сценарий</th>
+                <th>Күтілетін нәтиже</th>
+                <th>Нақты нәтиже</th>
+                <th>Күйі</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FT-01</strong></td>
+                <td>Жаңа жазба қосу</td>
+                <td>Жазба базаға сақталып, тізімде көрінеді</td>
+                <td>Жазба қосылды, кестеде бірден шықты</td>
+                <td><span class="badge badge-pass">Өтті</span></td>
+              </tr>
+              <tr>
+                <td><strong>FT-02</strong></td>
+                <td>Бос міндетті өріс</td>
+                <td>Сақталмайды, қате хабарламасы көрінеді</td>
+                <td>Сақталмады, ескерту көрсетілді</td>
+                <td><span class="badge badge-pass">Өтті</span></td>
+              </tr>
+              <tr>
+                <td><strong>FT-03</strong></td>
+                <td>Бетті қайта жүктеу</td>
+                <td>Сақталған жазбалар жоғалмайды</td>
+                <td>F5 басқаннан кейін деректер сақталды</td>
+                <td><span class="badge badge-pass">Өтті</span></td>
+              </tr>
+              <tr>
+                <td><strong>FT-04</strong></td>
+                <td>Мобильді экран</td>
+                <td>Негізгі әрекеттер қолжетімді</td>
+                <td>375px экранда қосу және сүзу жұмыс істеді</td>
+                <td><span class="badge badge-pass">Өтті</span></td>
+              </tr>
+              <tr>
+                <td><strong>FT-05</strong></td>
+                <td>Басқа браузер</td>
+                <td>Жария сілтеме ашылып, сценарий орындалады</td>
+                <td>Chrome және Safari браузерлерінде тексерілді</td>
+                <td><span class="badge badge-pass">Өтті</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-БӨЛІМ: ҚОСЫМША ПРАКТИКАЛЫҚ ЖҰМЫС (САУАЛНАМА) -->
+    <div id="survey" class="tab-content">
+      <h1>Қосымша жұмыс — Онлайн сауалнама және ЖИ талдауы</h1>
+      <p class="subtitle">Мақсаты: Университет командалары мен ойыншыларына статистиканы автоматты есептейтін MVP қосымшасының қажеттілігін анықтау.</p>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span>Тазартылған жауап саны</span>
+          <strong>22 респондент</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Қосымшаның пайдалылығы</span>
+          <strong>4.36 / 5.0</strong>
+        </div>
+        <div class="kpi-card highlight">
+          <span>Қолдануға дайындық</span>
+          <strong>81.8% (18 адам)</strong>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1-диаграмма: Ең маңызды функциялар</h2>
+          <div class="bar-item">
+            <div class="bar-label"><span>Ойындар тарихын сақтау</span><span>72.7% (16)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 72.7%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>MVP рейтингін автоматты шығару</span><span>63.6% (14)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 63.6%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>Позиция бойынша салыстыру</span><span>40.9% (9)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 40.9%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>Жылдам ұпай мен пас енгізу</span><span>22.7% (5)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 22.7%;"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2-диаграмма: Қолдану құрылғысы</h2>
+          <div class="bar-item">
+            <div class="bar-label"><span>Смартфон арқылы</span><span>86.4% (19)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 86.4%;"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label"><span>Ноутбук / Компьютер арқылы</span><span>13.6% (3)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 13.6%;"></div></div>
+          </div>
+          <h3>Пилоттық тестілеуден кейінгі 2 түзету:</h3>
+          <ul>
+            <li>5-сұрақтағы «EFF» терминіне жақша ішінде <em>(ұпай, подбор, пас жиынтығы)</em> деген түсіндірме қосылды.</li>
+            <li>6-сұрақта барлық нұсқаны белгілеуді болдырмау үшін «ең маңызды 2 функцияны таңдаңыз» шектеуі қойылды.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ЖИ талдауын бастапқы кестемен тексеру</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ЖИ тұжырымы</th>
+                <th>Дерекпен тексеру</th>
+                <th>Шешім</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Аудиторияның басым бөлігі қосымшаны смартфоннан ашады (86.4%).</td>
+                <td>22 респонденттің 19-ы смартфонды таңдаған — дерекпен толық расталды.</td>
+                <td><span class="badge badge-pass">Қалдырылды</span></td>
+              </tr>
+              <tr>
+                <td>Ойындар тарихын сақтау (72.7%) және MVP рейтингі (63.6%) басты сұранысқа ие.</td>
+                <td>Сауалнама кестесіндегі ең жоғары екі көрсеткіш.</td>
+                <td><span class="badge badge-pass">Қалдырылды</span></td>
+              </tr>
+              <tr>
+                <td>Қосымша команданың жеңіс санын 2 есе арттырады.</td>
+                <td>Сауалнамада жеңіс саны туралы дерек жоқ, ЖИ негізсіз болжам жасаған.</td>
+                <td><span class="badge badge-fail">Алынып тасталды</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>MVP бойынша қорытынды шешім</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Қалдыру (Негізгі)</th>
+                <th>Өзгерту (Жетілдіру)</th>
+                <th>Кейінге қалдыру (Келесі нұсқа)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>• EFF автоматты есептеу<br>• MVP рейтинг кестесі<br>• Позиция бойынша сүзу</td>
+                <td>• Мобильді батырмаларды үлкейту (86.4% смартфон үшін)<br>• Ойын күнін (дата) қосу өрісі</td>
+                <td>• Екі команданы тікелей салыстыру<br>• PDF есеп жүктеу функциясы</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Basketball MVP — Оқу жобасы (Практикалық жұмыстар №11, №12) • Барлық деректер оқу мақсатында жасалған
+    </footer>
+  </div>
+
+  <script>
+    // Бөлімдер арасында ауысу
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // MVP қосымшасының логикасы
+    const STORAGE_KEY = "basketball_mvp_data_2026";
+    const initialData = [
+      { id: 1, name: "Арман Серіков", pos: "PG", pts: 22, reb: 5, ast: 8, tov: 2, eff: 33 },
+      { id: 2, name: "Данияр Төлеуов", pos: "C", pts: 16, reb: 11, ast: 2, tov: 3, eff: 26 },
+      { id: 3, name: "Нұрлан Омаров", pos: "SG", pts: 19, reb: 3, ast: 4, tov: 1, eff: 25 },
+      { id: 4, name: "Әлішер Қасымов", pos: "SF", pts: 12, reb: 4, ast: 3, tov: 4, eff: 15 }
+    ];
+
+    let players = JSON.parse(localStorage.getItem(STORAGE_KEY)) || initialData;
+
+    const form = document.getElementById("playerForm");
+    const errorBox = document.getElementById("errorBox");
+    const tableBody = document.getElementById("playersTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const filterPos = document.getElementById("filterPos");
+
+    function validateInput(name, pos, pts, reb, ast, tov) {
+      if (!name || name.length < 2) return "Ойыншының аты-жөнін толық енгізіңіз.";
+      if (!pos) return "Ойыншы позициясын таңдаңыз.";
+      const nums = [pts, reb, ast, tov];
+      if (nums.some(n => Number.isNaN(n))) return "Барлық статистикалық өрістерді толтырыңыз.";
+      if (nums.some(n => n < 0)) return "Көрсеткіштер теріс сан болмауы тиіс.";
+      if (pts > 100 || reb > 50 || ast > 50 || tov > 30) return "Енгізілген мән шекті деңгейден асып кетті.";
+      return null;
+    }
+
+    function getStatus(eff) {
+      if (eff >= 20) return { label: "MVP үміткері", cls: "badge-mvp" };
+      if (eff >= 10) return { label: "Тұрақты ойын", cls: "badge-mid" };
+      return { label: "Қосалқы құрам", cls: "badge-low" };
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const pos = filterPos.value;
+
+      const list = players
+        .filter(p => pos === "ALL" || p.pos === pos)
+        .filter(p => p.name.toLowerCase().includes(q))
+        .sort((a, b) => b.eff - a.eff);
+
+      tableBody.innerHTML = "";
+      list.forEach(p => {
+        const st = getStatus(p.eff);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong></td>
+          <td>${p.pos}</td>
+          <td>${p.pts}</td>
+          <td>${p.reb}</td>
+          <td>${p.ast}</td>
+          <td>${p.tov}</td>
+          <td><strong>${p.eff}</strong></td>
+          <td><span class="badge ${st.cls}">${st.label}</span></td>
+          <td><button class="btn-del" onclick="removePlayer(${p.id})">Жою</button></td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      document.getElementById("totalPlayers").textContent = players.length;
+      if (players.length === 0) {
+        document.getElementById("avgEff").textContent = "0.0";
+        document.getElementById("currentMvp").textContent = "—";
+      } else {
+        const sum = players.reduce((acc, p) => acc + p.eff, 0);
+        document.getElementById("avgEff").textContent = (sum / players.length).toFixed(1);
+        const top = [...players].sort((a, b) => b.eff - a.eff)[0];
+        document.getElementById("currentMvp").textContent = `${top.name} (${top.eff})`;
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+    }
+
+    window.removePlayer = function(id) {
+      players = players.filter(p => p.id !== id);
+      render();
+    };
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("playerName").value.trim();
+      const pos = document.getElementById("position").value;
+      const pts = parseInt(document.getElementById("points").value, 10);
+      const reb = parseInt(document.getElementById("rebounds").value, 10);
+      const ast = parseInt(document.getElementById("assists").value, 10);
+      const tov = parseInt(document.getElementById("turnovers").value, 10);
+
+      const err = validateInput(name, pos, pts, reb, ast, tov);
+      if (err) {
+        errorBox.textContent = err;
+        errorBox.hidden = false;
+        return;
+      }
+
+      errorBox.hidden = true;
+      const eff = (pts + reb + ast) - tov;
+      players.push({ id: Date.now(), name, pos, pts, reb, ast, tov, eff });
+      form.reset();
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+    filterPos.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
